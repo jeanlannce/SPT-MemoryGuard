@@ -25,7 +25,7 @@
 
 ### 一键安装（优化包）
 
-1. 下载 `release/MemoryGuard_优化包_v2.0.0.zip`
+1. 下载 `release/MemoryGuard_优化包_v1.0.0.zip`
 2. 解压，把 `BepInEx` 和 `SPT_Runtime` 两个文件夹整体拖入 SPT 4.1.2 游戏根目录合并
 3. 启动 `SPT_Runtime\SPT.Server.exe` → `SPT_Runtime\SPT.Launcher.exe`
 

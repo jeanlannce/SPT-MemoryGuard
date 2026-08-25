@@ -7,7 +7,7 @@ using MemoryGuard.Patches;
 
 namespace MemoryGuard;
 
-[BepInPlugin("com.spt.memoryguard", "SPT.MemoryGuard", "2.0.0")]
+[BepInPlugin("com.spt.memoryguard", "SPT.MemoryGuard", "1.0.0")]
 public class MemoryGuardPlugin : BaseUnityPlugin
 {
     internal static ManualLogSource Log;

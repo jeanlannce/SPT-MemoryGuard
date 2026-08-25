@@ -11,7 +11,7 @@
 
 | # | 改动 | 类型 | 位置 | 状态 |
 |---|---|---|---|---|
-| 0 | MemoryGuard **V2**：战局内定时增量GC(5min)+内存监控(10s采样/250MB阈值)+定期卸载(15min)+退出战局全量GC | 代码 | `BepInEx\plugins\MemoryGuard\spt-memoryguard.dll` v2.0.0 | ✅ 编译+安装+核验 |
+| 0 | MemoryGuard **V2**：战局内定时增量GC(5min)+内存监控(10s采样/250MB阈值)+定期卸载(15min)+退出战局全量GC | 代码 | `BepInEx\plugins\MemoryGuard\spt-memoryguard.dll` v1.0.0 | ✅ 编译+安装+核验 |
 | 0b | 服务端存档间隔 60→120s（降序列化 CPU 尖峰） | 配置 | `SPT_Data\configs\core.json` | ✅ 已改+备份 |
 | 1 | 开启 MipStreaming（纹理流送） | 配置 | `SPT_Runtime\user\sptSettings\Graphics.ini` | ✅ 已改+备份 |
 | 2 | MipStreamingBufferSize 32→128 | 配置 | 同上 | ✅ 已改+备份 |
@@ -56,7 +56,7 @@
 
 **编译依赖**：hollowed.dll（Assembly-CSharp 替身）+ Comfort.dll + Sirenix.Serialization + UnityEngine（自游戏 Managed 复制到 `MemoryGuard\Libs\`）+ BepInEx.Core 5.4.21（nuget.bepinex.dev 源）
 
-**安装**：`BepInEx\plugins\MemoryGuard\spt-memoryguard.dll` v2.0.0（BepInEx 6 递归扫描子目录，与官方插件布局一致）
+**安装**：`BepInEx\plugins\MemoryGuard\spt-memoryguard.dll` v1.0.0（BepInEx 6 递归扫描子目录，与官方插件布局一致）
 
 ### 阶段 3：服务端配置审查（结论：无实质优化空间，仅存档间隔微调）
 
