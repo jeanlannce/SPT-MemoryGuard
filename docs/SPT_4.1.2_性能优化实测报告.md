@@ -15,8 +15,7 @@
 | 0b | 服务端存档间隔 60→120s（降序列化 CPU 尖峰） | 配置 | `SPT_Data\configs\core.json` | ✅ 已改+备份 |
 | 1 | 开启 MipStreaming（纹理流送） | 配置 | `SPT_Runtime\user\sptSettings\Graphics.ini` | ✅ 已改+备份 |
 | 2 | MipStreamingBufferSize 32→128 | 配置 | 同上 | ✅ 已改+备份 |
-| 3 | 关闭 AmandsGraphics DOF 后处理 | 配置 | `BepInEx\config\com.Amanda.Graphics.cfg` | ✅ 已改+备份 |
-| 4 | 新客户端插件 spt-memoryguard | 代码 | `BepInEx\plugins\MemoryGuard\` | ✅ 已编译+安装 |
+| 3 | 新客户端插件 spt-memoryguard | 代码 | `BepInEx\plugins\MemoryGuard\` | ✅ 已编译+安装 |
 | 5 | 服务端配置审查 | 审查 | `SPT_Data\configs\ragfair/backup/http.json` | ⚠️ 无实质优化空间 |
 | 6 | 服务端内存基线/复测 | 测量 | — | ✅ 846→915MB |
 
@@ -30,12 +29,8 @@
 - 预期：显存 -30%~50%（近无损，远景纹理细节略降）
 - 备份：`Graphics.ini.bak` ✅
 
-**1.2 关闭 DOF 后处理**
-- `SurroundDepthOfField: On→Off`、`WeaponDepthOfField: On→Off`
-- 收益：省后处理 RenderTexture 显存；且该插件此前 Patch 报错（CameraClass 解析失败），关闭更稳
-- 备份：`com.Amanda.Graphics.cfg.bak` ✅
-
-**1.3 第三方插件复查**：dynamicmaps（仅地图位置记忆）、MGMod（无图形设置）——无显存/缓存问题 ✅
+**1.2 第三方插件复查**：dynamicmaps（仅地图位置记忆）、MGMod（无图形设置）——无显存/缓存问题 ✅
+> 注：AmandsGraphics DOF 曾作为可选优化项被关闭，用户明确需要该滤镜效果，已从备份恢复（`SurroundDepthOfField`/`WeaponDepthOfField` = On），优化包中不再包含此修改。
 
 ### 阶段 2：MemoryGuard 客户端插件（新写，V1 → V2 迭代）
 
@@ -81,7 +76,6 @@
 |---|---|---|---|
 | 服务端内存 | 846MB（就绪）/ 915MB（1h） | 同左（配置层无改动） | — |
 | 客户端显存·纹理 | MipStreaming off，静态 1/4 纹理 | MipStreaming on，动态调度 | **-30%~50%**（待游戏实测确认） |
-| 客户端显存·后处理 | DOF On（2 个 RT） | DOF Off | 少量 RT 显存 |
 | 客户端内存·bundle | 回藏身处不释放 | 回藏身处/主菜单主动卸载 | 视地图大小，数百 MB 级（待实测） |
 
 ## 四、待游戏实测验证项（下次启动游戏时）
@@ -101,7 +95,6 @@
 | 项 | 恢复方式 |
 |---|---|
 | Graphics.ini | `copy SPT_Runtime\user\sptSettings\Graphics.ini.bak Graphics.ini` |
-| AmandsGraphics.cfg | `copy BepInEx\config\com.Amanda.Graphics.cfg.bak com.Amanda.Graphics.cfg` |
 | MemoryGuard 插件 | 删除 `BepInEx\plugins\MemoryGuard\` 目录 |
 
 ## 六、后续可选（本次未做）
