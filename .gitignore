@@ -1,0 +1,16 @@
+# 构建产物
+bin/
+obj/
+
+# 本地引用 DLL（从游戏/SPT 仓库获取，不入库）
+Libs/
+*.dll
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# 日志
+*.log
