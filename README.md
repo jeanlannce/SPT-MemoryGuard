@@ -17,7 +17,7 @@
 |---|---|---|
 | MipStreaming 纹理流送 | 按显存预算动态调度 mip 级，显存 -30%~50%（有观感代价） | 仅超级版 |
 | MipStreaming 流送缓冲 32→128MB | 防纹理延迟加载 | 仅超级版 |
-| 主动卸载 AssetBundle | 回藏身处 / 主菜单时调用 `AssetsManager.UnloadUnusedResources()`（官方仅在回主菜单时执行） | 标准+超级 |
+| 主动卸载 AssetBundle（分级触发） | 主菜单：大清理（卸载 bundle + 全量 GC）；仓库界面：中清理（增量 GC 100ms + 卸载未用资源）；**进藏身处不清理**（避免加载卡顿）；战局内开背包交给官方 25ms 增量 GC | 标准+超级 |
 | 战局内定时增量 GC | 每 5 分钟 `GarbageCollector.CollectIncremental(25ms)`，不卡顿 | 标准+超级 |
 | 内存增长监控 | 每 10 秒采样托管堆，异常增长 >250MB 自动提前清理 | 标准+超级 |
 | 定期卸载未用资源 | 每 15 分钟 `Resources.UnloadUnusedAssets()` | 标准+超级 |

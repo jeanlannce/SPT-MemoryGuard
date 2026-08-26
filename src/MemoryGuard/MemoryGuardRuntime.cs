@@ -1,16 +1,15 @@
 using System;
 using Comfort.Common;
 using EFT;
-using EFT.AssetsManager;
 using UnityEngine;
-using UnityEngine.Scripting;
 
 namespace MemoryGuard;
 
 /// <summary>
-/// 运行时调度器：战局内定时增量 GC + 内存增长监控 + 定期卸载未用资源 + 退出战局全面清理。
+/// 运行时调度器：战局内定时增量 GC + 内存增长监控 + 定期卸载未用资源 + 战局结束全面清理。
 /// 思路移植自 3.11 PerformanceGuard（纯底层资源管理，不改任何游戏数值）。
 /// 挂载在插件 GameObject 上，依赖 MonoBehaviour.Update() 驱动。
+/// 屏幕切换时的分级清理由 RaidEndUnloadPatch 负责（藏身处不清理/主菜单大清理/仓库中清理）。
 /// </summary>
 public class MemoryGuardRuntime : MonoBehaviour
 {
@@ -32,7 +31,7 @@ public class MemoryGuardRuntime : MonoBehaviour
 
         var inRaid = Singleton<GameWorld>.Instantiated;
 
-        // 战局状态变化：GameWorld 销毁 = 战局结束
+        // 战局状态变化：GameWorld 销毁 = 战局结束 → 大清理（卸载界面/加载界面，卡顿可接受）
         if (_wasInRaid && !inRaid)
         {
             OnRaidEnd();
@@ -40,7 +39,7 @@ public class MemoryGuardRuntime : MonoBehaviour
 
         _wasInRaid = inRaid;
 
-        // 战局外不做定时干预（官方 MemoryCollectionPatch 已处理仓库界面；回藏身处/主菜单由 RaidEndUnloadPatch 处理）
+        // 战局外不做定时干预（屏幕切换清理由 RaidEndUnloadPatch 按等级处理）
         if (!inRaid)
         {
             return;
@@ -55,7 +54,7 @@ public class MemoryGuardRuntime : MonoBehaviour
             if (_gcTimer >= MemoryGuardPlugin.GcIntervalMinutes.Value * 60f)
             {
                 _gcTimer = 0f;
-                CollectIncremental("scheduled");
+                MemoryGuardCleanup.IncrementalGc("scheduled");
             }
         }
 
@@ -66,7 +65,7 @@ public class MemoryGuardRuntime : MonoBehaviour
             if (_unloadTimer >= MemoryGuardPlugin.UnloadIntervalMinutes.Value * 60f)
             {
                 _unloadTimer = 0f;
-                UnloadUnusedAssets("periodic");
+                MemoryGuardCleanup.UnloadAssets("periodic");
             }
         }
 
@@ -83,7 +82,7 @@ public class MemoryGuardRuntime : MonoBehaviour
     }
 
     /// <summary>
-    /// 退出战局（GameWorld 销毁）时：卸载残留资源 + 全量 GC
+    /// 战局结束（GameWorld 销毁）时：大清理（卸载残留 bundle + 全量 GC）
     /// </summary>
     private void OnRaidEnd()
     {
@@ -99,26 +98,7 @@ public class MemoryGuardRuntime : MonoBehaviour
         }
 
         _lastRaidEndCleanup = now;
-        MemoryGuardPlugin.Log.LogInfo("[MemoryGuard] Raid ended, performing full cleanup...");
-
-        try
-        {
-            var assetsManager = Singleton<IAssetsManager>.Instance;
-            assetsManager?.UnloadUnusedResources();
-
-            UnloadUnusedAssets("raid-end");
-
-            // 全量 GC（退出战局处于加载界面，可接受短暂卡顿）
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            GC.Collect();
-
-            MemoryGuardPlugin.Log.LogInfo("[MemoryGuard] Raid-end cleanup completed");
-        }
-        catch (Exception ex)
-        {
-            MemoryGuardPlugin.Log.LogError($"[MemoryGuard] Raid-end cleanup failed: {ex}");
-        }
+        MemoryGuardCleanup.FullCleanup("raid-end");
     }
 
     private void SampleAndDetectGrowth()
@@ -138,38 +118,10 @@ public class MemoryGuardRuntime : MonoBehaviour
             MemoryGuardPlugin.Log.LogInfo(
                 $"[MemoryGuard] Heap growth detected: +{growthBytes / 1024 / 1024}MB (>{MemoryGuardPlugin.GrowthThresholdMb.Value}MB), triggering early cleanup"
             );
-            CollectIncremental("growth-trigger");
-            UnloadUnusedAssets("growth-trigger");
+            MemoryGuardCleanup.IncrementalGc("growth-trigger");
+            MemoryGuardCleanup.UnloadAssets("growth-trigger");
         }
 
         _lastManagedHeap = currentHeap;
-    }
-
-    private static void CollectIncremental(string reason)
-    {
-        try
-        {
-            GarbageCollector.GCMode = GarbageCollector.Mode.Enabled;
-            // 25ms 预算增量 GC，与官方 MemoryCollectionPatch 一致，战局中不卡顿
-            GarbageCollector.CollectIncremental(25_000_000UL);
-            MemoryGuardPlugin.Log.LogInfo($"[MemoryGuard] Incremental GC executed (reason: {reason})");
-        }
-        catch (Exception ex)
-        {
-            MemoryGuardPlugin.Log.LogError($"[MemoryGuard] Incremental GC failed: {ex}");
-        }
-    }
-
-    private static void UnloadUnusedAssets(string reason)
-    {
-        try
-        {
-            Resources.UnloadUnusedAssets();
-            MemoryGuardPlugin.Log.LogInfo($"[MemoryGuard] Resources.UnloadUnusedAssets() requested (reason: {reason})");
-        }
-        catch (Exception ex)
-        {
-            MemoryGuardPlugin.Log.LogError($"[MemoryGuard] UnloadUnusedAssets failed: {ex}");
-        }
     }
 }
