@@ -2,18 +2,26 @@
 
 **SPT 4.1.2** 内存/显存治理插件与优化包。纯底层资源管理，**不修改任何游戏数值**（AI 数量 / AI 逻辑 / 战利品 / 画质档位 / 图形滤镜）。
 
-## 优化内容（共 7 项）
+## 两个版本（按需选择）
+
+| 版本 | 特点 | 适合 |
+|---|---|---|
+| **标准版**（`MemoryGuard_优化包_v1.0.0.zip`） | 纯内存治理，**不改动任何画质设置**，贴图观感与原版一致 | 绝大多数玩家 |
+| **超级版**（`MemoryGuard_优化包_v1.0.0_超级版.zip`） | 额外开启 MipStreaming 纹理流送（显存 -30%~50%），**会降低远景及部分贴图观感** | 显存紧张、更在意帧数的玩家 |
+
+## 优化内容（标准版 6 项 / 超级版 8 项）
 
 ### 客户端插件（BepInEx，netstandard2.1）
 
-| 优化 | 说明 |
-|---|---|
-| MipStreaming 纹理流送 | 按显存预算动态调度 mip 级，显存 -30%~50%（近无损） |
-| 主动卸载 AssetBundle | 回藏身处 / 主菜单时调用 `AssetsManager.UnloadUnusedResources()`（官方仅在回主菜单时执行） |
-| 战局内定时增量 GC | 每 5 分钟 `GarbageCollector.CollectIncremental(25ms)`，不卡顿 |
-| 内存增长监控 | 每 10 秒采样托管堆，异常增长 >250MB 自动提前清理 |
-| 定期卸载未用资源 | 每 15 分钟 `Resources.UnloadUnusedAssets()` |
-| 退出战局全面清理 | `GameWorld` 销毁时卸载残留资源 + 全量 GC |
+| 优化 | 说明 | 版本 |
+|---|---|---|
+| MipStreaming 纹理流送 | 按显存预算动态调度 mip 级，显存 -30%~50%（有观感代价） | 仅超级版 |
+| MipStreaming 流送缓冲 32→128MB | 防纹理延迟加载 | 仅超级版 |
+| 主动卸载 AssetBundle | 回藏身处 / 主菜单时调用 `AssetsManager.UnloadUnusedResources()`（官方仅在回主菜单时执行） | 标准+超级 |
+| 战局内定时增量 GC | 每 5 分钟 `GarbageCollector.CollectIncremental(25ms)`，不卡顿 | 标准+超级 |
+| 内存增长监控 | 每 10 秒采样托管堆，异常增长 >250MB 自动提前清理 | 标准+超级 |
+| 定期卸载未用资源 | 每 15 分钟 `Resources.UnloadUnusedAssets()` | 标准+超级 |
+| 退出战局全面清理 | `GameWorld` 销毁时卸载残留资源 + 全量 GC | 标准+超级 |
 
 ### 服务端配置
 
@@ -25,7 +33,7 @@
 
 ### 一键安装（优化包）
 
-1. 下载 `release/MemoryGuard_优化包_v1.0.0.zip`
+1. 按需下载 `release/` 下的标准版或超级版 zip
 2. 解压，把 `BepInEx` 和 `SPT_Runtime` 两个文件夹整体拖入 SPT 4.1.2 游戏根目录合并
 3. 启动 `SPT_Runtime\SPT.Server.exe` → `SPT_Runtime\SPT.Launcher.exe`
 
